@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Judges' Verdict & Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+
+        /* Slide Headers */
+        .slide h1 {
+            font-size: 3rem;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .slide h2 {
+            font-size: 2.2rem;
+            color: #3498db;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .slide h3 {
+            font-size: 1.6rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        /* Winner Announcement */
+        .winner-announcement {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin: 20px 0;
+            animation: winner-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes winner-glow {
+            from { box-shadow: 0 10px 30px rgba(243, 156, 18, 0.3); }
+            to { box-shadow: 0 20px 40px rgba(243, 156, 18, 0.6); }
+        }
+
+        .winner-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .winner-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        /* Score Display */
+        .score-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px 0;
+        }
+
+        .team-score {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .team-score:hover {
+            transform: translateY(-5px);
+        }
+
+        .team-score.winner {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .team-score.loser {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .score-percentage {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        /* Judge Analysis Grid */
+        .judges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .judge-analysis {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .judge-analysis:nth-child(2) { border-left-color: #e74c3c; }
+        .judge-analysis:nth-child(3) { border-left-color: #f39c12; }
+
+        .judge-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .judge-scores {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+
+        /* Key Factors */
+        .factors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .factor-card {
+            background: #ecf0f1;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #27ae60;
+            text-align: left;
+        }
+
+        .factor-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .factor-description {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* Improvement Sections */
+        .improvement-section {
+            width: 100%;
+            max-width: 900px;
+            margin: 20px 0;
+        }
+
+        .team-improvement {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 5px solid #3498db;
+        }
+
+        .team-improvement.affirmative {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+        }
+
+        .team-improvement.negative {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, #a8e6cf 0%, #88d8a3 100%);
+        }
+
+        .improvement-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .improvement-list li {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            border-left: 3px solid #3498db;
+        }
+
+        .improvement-list li:before {
+            content: "🔧 ";
+            margin-right: 10px;
+        }
+
+        /* Action Items */
+        .action-items {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px 0;
+        }
+
+        .action-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 3px solid #f39c12;
+        }
+
+        /* Navigation */
+        .nav-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .nav-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Progress Indicator */
+        .progress-dots {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(52, 152, 219, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: #3498db;
+            transform: scale(1.3);
+        }
+
+        /* Animations */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .animated-element {
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 20px;
+            }
+            
+            .slide h1 {
+                font-size: 2.2rem;
+            }
+            
+            .slide h2 {
+                font-size: 1.8rem;
+            }
+            
+            .score-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .judges-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .factors-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        
+        <!-- Slide 1: Title Slide -->
+        <div class="slide active">
+            <h1>🏛️ Judges' Verdict</h1>
+            <h2>Distributed Team Debate Analysis</h2>
+            <div class="winner-announcement animated-element">
+                <div class="winner-text">🏆 AFFIRMATIVE TEAM WINS</div>
+                <div class="winner-subtitle">Emmanuel Hondros & Luke Sweet - "Too Distributed to be a Team"</div>
+            </div>
+            <p style="font-size: 1.2rem; text-align: center; margin-top: 30px; font-style: italic;">
+                "We <strong>ARE</strong> too distributed to be a team"
+            </p>
+        </div>
+
+        <!-- Slide 2: Final Scores -->
+        <div class="slide">
+            <h1>📊 Final Scores</h1>
+            <div class="score-container">
+                <div class="team-score winner">
+                    <h3>Affirmative Team</h3>
+                    <div>Emmanuel & Luke</div>
+                    <div class="score-number">256</div>
+                    <div class="score-percentage">85.3%</div>
+                </div>
+                <div class="team-score loser">
+                    <h3>Negative Team</h3>
+                    <div>Ash & Sam</div>
+                    <div class="score-number">237</div>
+                    <div class="score-percentage">79.0%</div>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 1.3rem; margin-top: 30px; color: #27ae60; font-weight: bold;">
+                Victory Margin: 19 points (6.3%) - Much Closer Contest!
+            </p>
+        </div>
+
+        <!-- Slide 3: Judge-by-Judge Breakdown -->
+        <div class="slide">
+            <h1>⚖️ Individual Judge Scores</h1>
+            <div class="judges-grid">
+                <div class="judge-analysis">
+                    <div class="judge-name">Dr. Margaret Chen</div>
+                    <div class="judge-scores">Affirmative: 87/100 | Negative: 77/100</div>
+                    <p>"Emmanuel's humor and engagement were excellent, but more importantly, the Affirmative team provided superior evidence quality. The interviews with actual team members (John, Zach) were compelling primary sources that the Negative couldn't match."</p>
+                </div>
+                <div class="judge-analysis">
+                    <div class="judge-name">Hon. James Rodriguez</div>
+                    <div class="judge-scores">Affirmative: 85/100 | Negative: 79/100</div>
+                    <p>"The Affirmative case was built on solid business research - Harvard Business Review, McKinsey, Google's practices. Luke's systematic rebuttal of technology arguments was particularly strong. The Negative had good cultural points but weaker empirical support."</p>
+                </div>
+                <div class="judge-analysis">
+                    <div class="judge-name">Prof. Amara Okafor</div>
+                    <div class="judge-scores">Affirmative: 84/100 | Negative: 81/100</div>
+                    <p>"This was much closer! Sam's passionate argument about being 'physically and spiritually present' in the desert was powerful. However, the Affirmative team's concrete examples of communication failures and costs were more persuasive overall."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Why Affirmative Team Won -->
+        <div class="slide">
+            <h1>🎯 Key Victory Factors</h1>
+            <div class="factors-grid">
+                <div class="factor-card">
+                    <div class="factor-title">Superior Evidence Quality</div>
+                    <div class="factor-description">Harvard Business Review, McKinsey research, and Google case studies provided authoritative backing for their arguments</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-title">Primary Source Interviews</div>
+                    <div class="factor-description">Speaking directly to John (Alice Springs) and Zach (Broome) provided compelling first-hand evidence of distributed team challenges</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-title">Concrete Examples</div>
+                    <div class="factor-description">Specific scenarios - cake in break room, virtual beers, Alice-to-Perth travel costs - made abstract concepts tangible</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-title">Strong Rebuttal Strategy</div>
+                    <div class="factor-description">Luke systematically addressed technology arguments, showing why digital tools cannot replace physical presence</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-title">Business Research Foundation</div>
+                    <div class="factor-description">Built case on established team effectiveness research rather than just organizational preferences</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-title">Balanced Presentation Style</div>
+                    <div class="factor-description">Emmanuel's humor engaged audience while Luke's formality provided gravitas - effective contrast</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Negative Team Improvements -->
+        <div class="slide">
+            <h1>🔧 Negative Team - Areas for Improvement</h1>
+            <div class="improvement-section">
+                <div class="team-improvement affirmative">
+                    <h3>Ash & Sam - What to Work On</h3>
+                    <ul class="improvement-list">
+                        <li><strong>Strengthen Evidence Base:</strong> Your opponents had Harvard Business Review, McKinsey, Google. Find equally authoritative sources to support distributed team effectiveness - don't rely just on one 2021 HR study.</li>
+                        <li><strong>Challenge the Premise:</strong> Question whether traditional team research applies to your unique organization. You could have argued IDA isn't a traditional "team" but a network.</li>
+                        <li><strong>Develop Concrete Examples:</strong> Sam's cultural points were powerful - provide specific examples of successful distributed decision-making or innovation at IDA.</li>
+                        <li><strong>Address Business Arguments Directly:</strong> Don't just counter with culture - show how distributed teams can achieve the same business outcomes through different mechanisms.</li>
+                        <li><strong>Connect Your Points:</strong> Your arguments about COVID success, member relationships, and cultural presence were good but felt separate. Weave them into a unified case.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Affirmative Team Improvements -->
+        <div class="slide">
+            <h1>🌟 Affirmative Team - Building on Success</h1>
+            <div class="improvement-section">
+                <div class="team-improvement negative">
+                    <h3>Emmanuel & Luke - Next Level Strategies</h3>
+                    <ul class="improvement-list">
+                        <li><strong>Address Cultural Arguments Earlier:</strong> Sam's points about desert connection were powerful. Acknowledge this value while showing why it doesn't require traditional team structure.</li>
+                        <li><strong>More Systematic Primary Research:</strong> Your interviews with John and Zach were excellent. Consider surveying more team members for even stronger evidence base.</li>
+                        <li><strong>Anticipate Mission-Based Rebuttals:</strong> Be ready for arguments about organizational purpose and member needs. Show how your solution serves these better.</li>
+                        <li><strong>Quantify the Costs Better:</strong> You mentioned travel costs - provide specific numbers and time calculations to make the economic argument even stronger.</li>
+                        <li><strong>Develop Alternative Solutions:</strong> After proving the problem, offer clearer alternatives like regional work groups with defined coordination mechanisms.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Universal Lessons -->
+        <div class="slide">
+            <h1>📚 Universal Debate Lessons</h1>
+            <div class="improvement-section">
+                <h3>What Both Teams Can Learn</h3>
+                <ul class="improvement-list">
+                    <li><strong>Primary Sources Trump Secondary:</strong> Emmanuel and Luke's interviews with actual team members were more compelling than citing general research. First-hand evidence is powerful.</li>
+                    <li><strong>Acknowledge Opponent Strengths:</strong> The cultural and mission-based arguments were valid. Great debaters acknowledge what's true while showing why it doesn't change the conclusion.</li>
+                    <li><strong>Humor Can Enhance, Not Replace Logic:</strong> Emmanuel's cake and virtual beer examples were memorable and effective because they supported logical points, not just for entertainment.</li>
+                    <li><strong>Different Argument Types Need Different Support:</strong> Cultural/values arguments need different evidence than business efficiency arguments. Match your support to your claim type.</li>
+                    <li><strong>Challenge Underlying Assumptions:</strong> Sometimes the most powerful move is questioning whether the traditional framework applies to your unique situation.</li>
+                    <li><strong>Research Quality Matters:</strong> Harvard Business Review carries more weight than unnamed HR studies. Invest time in finding authoritative sources.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: Action Items -->
+        <div class="slide">
+            <h1>🚀 Moving Forward - Action Items</h1>
+            <div class="action-items">
+                <h3 style="margin-bottom: 25px;">For Your Next Debate</h3>
+                
+                <div class="action-item">
+                    <strong>📋 Before Research:</strong> Identify what type of arguments you're making (business, cultural, practical) and find matching evidence sources
+                </div>
+                
+                <div class="action-item">
+                    <strong>🎤 During Preparation:</strong> Interview people directly affected by the topic - primary sources are more compelling than studies
+                </div>
+                
+                <div class="action-item">
+                    <strong>🎯 During Your Case:</strong> Use specific, concrete examples that your audience can visualize and relate to
+                </div>
+                
+                <div class="action-item">
+                    <strong>⚖️ During Rebuttals:</strong> Acknowledge what your opponents get right, then show why it doesn't prove their case
+                </div>
+                
+                <div class="action-item">
+                    <strong>🔍 Before Concluding:</strong> Ask yourself: "Would someone who disagrees find my evidence credible and my logic sound?"
+                </div>
+            </div>
+            
+            <p style="text-align: center; font-size: 1.3rem; margin-top: 30px; font-weight: bold; color: #2c3e50;">
+                Great debates combine rigorous research with engaging storytelling!
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Progress Dots -->
+    <div class="progress-dots">
+        <div class="progress-dot active" onclick="goToSlide(0)"></div>
+        <div class="progress-dot" onclick="goToSlide(1)"></div>
+        <div class="progress-dot" onclick="goToSlide(2)"></div>
+        <div class="progress-dot" onclick="goToSlide(3)"></div>
+        <div class="progress-dot" onclick="goToSlide(4)"></div>
+        <div class="progress-dot" onclick="goToSlide(5)"></div>
+        <div class="progress-dot" onclick="goToSlide(6)"></div>
+        <div class="progress-dot" onclick="goToSlide(7)"></div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-container">
+        <button class="nav-btn" id="prevBtn" onclick="previousSlide()">← Previous</button>
+        <button class="nav-btn" id="autoBtn" onclick="toggleAuto()">▶ Auto Play</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        let isAutoPlaying = false;
+        let autoInterval;
+        const slides = document.querySelectorAll('.slide');
+        const progressDots = document.querySelectorAll('.progress-dot');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            // Hide all slides
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index < n) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            // Show current slide
+            if (n >= totalSlides) currentSlide = 0;
+            if (n < 0) currentSlide = totalSlides - 1;
+
+            slides[currentSlide].classList.add('active');
+
+            // Update progress dots
+            progressDots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+            // Add animation to elements
+            const elements = slides[currentSlide].querySelectorAll('.animated-element');
+            elements.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; // Trigger reflow
+                el.style.animation = 'slideInRight 0.8s ease-out';
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            showSlide(currentSlide);
+        }
+
+        function toggleAuto() {
+            const autoBtn = document.getElementById('autoBtn');
+            
+            if (isAutoPlaying) {
+                clearInterval(autoInterval);
+                autoBtn.textContent = '▶ Auto Play';
+                isAutoPlaying = false;
+            } else {
+                autoBtn.textContent = '⏸ Pause';
+                isAutoPlaying = true;
+                
+                autoInterval = setInterval(() => {
+                    if (currentSlide < totalSlides - 1) {
+                        nextSlide();
+                    } else {
+                        // End of presentation
+                        clearInterval(autoInterval);
+                        autoBtn.textContent = '🔄 Restart';
+                        isAutoPlaying = false;
+                        
+                        setTimeout(() => {
+                            currentSlide = 0;
+                            showSlide(currentSlide);
+                            autoBtn.textContent = '▶ Auto Play';
+                        }, 3000);
+                    }
+                }, 5000); // 5 seconds per slide
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case 'ArrowRight':
+                case ' ':
+                    e.preventDefault();
+                    if (currentSlide < totalSlides - 1) nextSlide();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    if (currentSlide > 0) previousSlide();
+                    break;
+                case 'Enter':
+                    e.preventDefault();
+                    toggleAuto();
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    goToSlide(0);
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    goToSlide(totalSlides - 1);
+                    break;
+            }
+        });
+
+        // Initialize
+        showSlide(currentSlide);
+
+        // Add click animations
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('nav-btn') || e.target.classList.contains('progress-dot')) {
+                e.target.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    e.target.style.transform = '';
+                }, 150);
+            }
+        });
+    </script>
+</body>
+</html>
